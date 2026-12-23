@@ -1,0 +1,139 @@
+<!doctype html><!-- Ashvault © 2026 R3MC10. All rights reserved. -->
+<html lang="en" data-channel="live" data-commit="ff7adbda4dc7de8c4324af0604068e27f0273a9d"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; worker-src 'self'; manifest-src 'self'; connect-src 'self' wss://relay.primal.net wss://relay.nostr.net wss://relay.snort.social wss://nostr.data.haus wss://relay.ditto.pub wss://nostr-pub.wellorder.net wss://relay.angor.io wss://nostr.azzamo.net; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="referrer" content="no-referrer"><title>Ashvault • The Three Vaults · Sound effects by elevenlabs.io</title><script src="start.js?v=222968aeb7636f77"></script><link rel="icon" href="a/favicon.svg"><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="a/app192.png"><meta name="theme-color" content="#160e1b"><link rel="stylesheet" href="app.css?v=a1fac9760b34959f"></head><body><header>
+<div id="logo"></div><div class="flex"><button id="signal" hidden onclick="toggleChat()" aria-live="polite"></button></div><span id="status"></span>
+<button hidden class="plain" id="switchRealm" style="border:1px solid #deb36a;color:#ffe4a3;background:#392338;white-space:nowrap" title="Beta is unfinished. Saves and lobbies are separate.">Play Beta</button>
+<a hidden class="plain" id="desktopGet"></a>
+<button class="plain share" onclick="shareLink(this)">Share</button>
+<button id="mapBtn" class="plain" hidden onclick="showMap()">Map</button>
+<button id="beltBtn" class="plain" aria-label="Potions" title="Potions (B)" hidden onclick="showBrews()"></button>
+<button id="recapBtn" class="plain" hidden onclick="showRecap()">Recap</button>
+<button id="partyBtn" class="plain" hidden onclick="showParty()">Party</button>
+<button id="talk" class="plain" hidden onclick="toggleChat()">Chat</button>
+<button class="plain" id="roadmapBtn" hidden onclick="openRoadmap()" aria-label="Early Access roadmap" title="Early Access roadmap" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 19V5l6-2 6 2 6-2v14l-6 2-6-2zM9 3v4m0 7v3m6-12v3m0 7v4M5 14c2-7 6 3 10-5m1-2 3 3m0-3-3 3"/></svg>Roadmap</button>
+<button class="plain" id="patchBtn" hidden onclick="showNotes()" aria-label="Patch notes" aria-haspopup="dialog">Patch notes <span class="patchNumber"></span></button>
+<button class="plain" id="archiveBtn" onclick="showArchive()">Archive</button>
+<button class="plain" id="audioBtn" onclick="openOptions()" aria-label="Settings and guide"><span class="gear" aria-hidden="true">⚙</span><span class="label">Settings</span></button>
+<button id="exit" hidden onclick="requestExit()">Leave</button></header>
+
+<div id="msg" role="status" onclick="this.textContent=''"></div><main id="app"></main>
+<aside id="chat" class="pane" hidden>
+<div class="head"><h2>Party chat</h2><button class="plain" onclick="toggleChat()">Close</button></div>
+<div id="chatLog" role="log"></div>
+<div id="quick"><button onclick="say(this.textContent)">Need guard</button><button onclick="say(this.textContent)">Mark first</button><button onclick="say(this.textContent)">Nice hit!</button></div>
+<form onsubmit="event.preventDefault();say(document.getElementById('chatText').value)"><input id="chatText" aria-label="Message to party" autocomplete="off" maxlength="128" placeholder="Message your party"><button>Send</button></form>
+<small id="chatHint"></small></aside>
+<dialog id="confirmDialog"><h2 id="askTitle"></h2><p id="askText"></p><button onclick="this.closest('dialog').close()">Cancel</button> <button class="gold" id="doConfirm"></button></dialog>
+<dialog id="archive"></dialog>
+<dialog id="roadmap" aria-labelledby="rmTitle">
+ <div class="rmHead"><h2 id="rmTitle">Early Access roadmap</h2><button class="plain" id="rmClose" onclick="this.closest('dialog').close()" autofocus>Close</button></div>
+ <div class="rmNav" role="group" aria-label="Game information">
+  <button id="rmPlan" aria-controls="rmEntry" onclick="roadmapView(false)">Roadmap</button>
+  <button id="rmScope" aria-controls="rmEntry" onclick="roadmapView(true)">Game scope</button>
+  <button id="rmNotes" onclick="showNotes()" aria-haspopup="dialog">Patch notes <span aria-hidden="true">↗</span></button>
+ </div>
+ <div id="rmEntry" role="region" aria-label="Early Access plans" tabindex="0"></div>
+ <div class="rmFoot"><span id="rmVersion"></span><span>Plans may change. Dates are unconfirmed.</span></div>
+</dialog>
+<dialog id="patchNotes" aria-labelledby="patchTitle"><div class="head"><h2 id="patchTitle">Patch notes<small>Scroll for older releases</small></h2><button class="plain" onclick="this.closest('dialog').close()" autofocus>Close</button></div><nav id="patchNav" aria-label="Release history"></nav><div id="patchEntry" role="region" aria-label="Changes" tabindex="0"></div></dialog>
+<dialog id="deckChoice" aria-label="Choose a starting deck"></dialog>
+<dialog id="gifts" aria-label="Party exchange"></dialog>
+<dialog id="potions" aria-labelledby="potionsTitle"></dialog>
+<dialog id="recap"><div class="head"><h2>Battle recap</h2><button class="plain" onclick="this.closest('dialog').close()">Close</button></div><div id="recapBody"></div></dialog>
+<dialog id="partyInfo"></dialog>
+<dialog id="runSettings"></dialog>
+<dialog id="trialInfo" aria-label="Trial details"></dialog>
+<dialog id="journey">
+<div class="head"><h2>Leave the climb</h2><button class="plain" onclick="this.closest('dialog').close()">Back</button></div>
+<p id="pauseNote"></p>
+<button class="gold wide" id="pauseBtn" onclick="cmd('pause')">Save &amp; exit</button>
+<button class="plain wide danger" id="abandonBtn" onclick="endRun()">End run</button>
+</dialog>
+<dialog id="chanceGuide" aria-labelledby="qTitle"></dialog>
+<dialog id="options">
+<div class="head"><h2>Settings</h2><button class="plain" onclick="this.closest('dialog').close()">Close</button></div>
+<label>Sound effects <input type="range" min="0" max="100" step="1" id="sfxInput" oninput="audioPreference()"><output id="sfxCount"></output></label>
+<label>Music <input type="range" min="0" max="100" step="1" id="musicInput" oninput="audioPreference()"><output id="musicCount"></output></label>
+<div id="musicNow" hidden><span id="currentSong"></span><button type="button" id="musicRoomBtn" class="ml-open" aria-haspopup="dialog" onclick="musicLibrary.open()">♫ Music room</button></div>
+<label class="checkMotion northSetting"><span>Rotate tracks in each scene</span><span class="motionState" aria-hidden="true"></span><input type="checkbox" id="northInput" role="switch" onchange="ashSound.roadMix(this.checked)"></label>
+<div class="airGrid" role="group" aria-label="Background sounds">
+<label class="checkMotion" id="airSetting">
+<span id="airLabel">Arena ambience</span><span class="motionState" aria-hidden="true"></span>
+<input type="checkbox" id="airInput" role="switch" aria-labelledby="airLabel" aria-describedby="airNote" onchange="ashSound.ambience(this.checked)">
+</label>
+<label class="checkMotion" id="travelSetting">
+<span id="travelLabel">Travel ambience</span><span class="motionState" aria-hidden="true"></span>
+<input type="checkbox" id="travelInput" role="switch" aria-labelledby="travelLabel" aria-describedby="airNote" onchange="ashSound.travel(this.checked)">
+</label>
+<span id="airNote">Background sounds follow Sound effects.</span>
+</div>
+<label class="checkMotion">
+<span>Reduce motion</span><span class="motionState" aria-hidden="true"></span>
+<input type="checkbox" id="motionInput" role="switch" onchange="setMotion(this.checked)">
+</label>
+<label class="checkMotion" id="cinemaSetting">
+<span id="cinemaLabel">Cinematic camera</span><span class="motionState" aria-hidden="true"></span>
+<input type="checkbox" id="cinemaInput" role="switch" aria-labelledby="cinemaLabel" aria-describedby="cinemaNote" onchange="cinemaSettings.choose(this.checked)">
+<span id="cinemaNote" role="status" aria-atomic="true"></span>
+</label>
+<div class="optionLinks">
+<label class="checkMotion" id="autoEndSetting">
+<span>Auto-end empty turns · 3s</span><span class="motionState" aria-hidden="true"></span>
+<input type="checkbox" id="autoEndInput" role="switch" onchange="ashAuto.choose(this.checked)">
+</label>
+<label class="paceSetting"><span>Camera distance</span><select id="distanceInput"><option value="distant">Far</option><option value="wide" selected>Wide</option><option value="classic">Close</option></select></label><label class="paceSetting"><span>Combat resolution</span><select id="renderInput"><option value="auto" selected>Auto</option><option value="native">Native pixels</option><option value="fast">Performance</option></select></label><label class="paceSetting"><span>Gore effects</span><select id="battleMatterMode"><option value="full">Full</option><option value="reduced">Reduced</option><option value="off">Off</option></select></label><label class="paceSetting"><span>Combat speed</span><select id="paceInput" onchange="pixelPace.set(this.value)"><option value="deliberate">Deliberate</option><option value="natural" selected>Natural</option><option value="quick">Quick</option></select></label>
+<div class="actionList">
+<button onclick="document.getElementById('help').showModal()">How to play</button>
+<button onclick="showArchive()">Archive</button>
+<button onclick="shareLink(this)">Share</button>
+</div>
+<button class="plain patchFromSettings" onclick="showNotes()">Patch notes</button>
+<button class="plain rmFromSettings" onclick="openRoadmap()">Early Access roadmap</button>
+<small id="sfxAttribution">Ashvault 7.833 &nbsp; · &nbsp; SFX by elevenlabs.io</small>
+</div>
+</dialog>
+<dialog id="help"><div class="head"><h2>How to play</h2><button onclick="this.closest('dialog').close()">Close</button></div>
+<p><strong>Assemble your party.</strong> Pick a hero and host or join a game. Open parties appear in Open games on every online device. The host chooses the difficulty and starts the climb.</p>
+<p><strong>Choose the length.</strong> In Customize, the host can choose a 15-floor Long Ascent for Random or Custom. Each chapter adds two forks. Refuge heals before combat. The other path offers a potion or extra gold on victory. Supplies fights lead to camp. Treasury fights go straight to the next fork.</p>
+<p><strong>Weekly climb.</strong> Review The Nine Vigils before hosting, or choose Weekly in Customize. Check the party’s vow in battle with V. Open your score between fights to see how much each floor earned.</p>
+<p><strong>Table tips.</strong> Enable Table tips in Settings or after a practice hand. Use Tips or press T to see an example. A violet bookmark points to the card in your hand. Press Escape to close the notebook.</p>
+<p><strong>Read your opponent.</strong> In battle press G or open the Battle log and select a foe. The Field Guide shows its attack cycle and ways to counter it. Search all 28 foes under Archive → Bestiary.</p>
+<p><strong>Try a turn.</strong> Open How to play and select Choose hero to try any of the nine heroes. Follow the highlighted cards, then try the free-play challenge. Your practice hand is private and leaves your saved runs alone.</p>
+<p><strong>Sparring Room.</strong> In How to play, pick a foe and build your own five-card hand. Undo (U) reverses one move. Reset (R) deals your opening again.</p>
+<p><strong>Send the falcon.</strong> Gain a Feather on odd turns and on the first nonattack each turn. Spend two with Fly or F to pierce guard for 5 and mark an unmarked survivor. Free once a turn, even at zero energy. Flight leaves your card combinations and rituals unchanged.</p>
+<p><strong>Light the way.</strong> The Lamplighter’s last card each turn sets the light for the next turn. Close with an attack for 4 guard. Close with any other card for 6 extra damage on your next turn’s first attack. This bonus applies once, to the first living foe on a sweep. Play nothing to keep your light.</p>
+<p><strong>Write with Ink.</strong> When you play the Binder, a card that draws adds 1 Ink after it resolves. Keep up to 2 across turns. An attack spends all Ink for +2 damage per hit per Ink. A party guard card without an attack spends all Ink for +2 guard per ally per Ink, including you. Check the forecast before playing.</p>
+<p><strong>Fight together.</strong> Everyone plays during the same turn. Click a foe to select it, then click a card, or drag an attack to its target. The upper left shows the energy cost. Coordinate using Chat.</p>
+<p><strong>Card rewards.</strong> Look for Common, Uncommon, Rare and Epic cards. The first reward fits your hero. Forging adds a + and improves the card at its existing rarity. <button class="plain dropRates" type="button" onclick="openCardOdds()">Drop rates</button></p>
+<p><strong>Energy and draws.</strong> Cards can give you 1 extra energy per turn, either now or on your next turn. The gold diamond by Energy shows that the grant is available. Class traits, relics, pacts and potions work separately. When Draw empties, Discard shuffles back immediately. All copies of a free card get one free play each turn. Further plays cost 1 until next turn.</p>
+<p><strong>End an empty turn.</strong> When you have no playable cards or free flight, a three-second countdown appears. Choose Wait or press Escape to keep this turn for a potion or an ally. Opening a panel or requesting Aid pauses the countdown. A reopened turn always waits for you. You can still send Aid after ending. Disable auto-end in Settings.</p>
+<p><strong>Set the camera.</strong> Watch signature casts, broken rituals and final blows up close. Play your next card whenever you like. For a steady view, turn off Cinematic camera in Settings. Reduce motion also keeps the camera still.</p>
+<p><strong>Watch their attacks.</strong> All surviving foes strike each living hero when everyone ends their turn. Guard absorbs hits. Mark increases the damage of subsequent hits for everyone. Burn and Poison ignore armor and deal damage before enemies act.</p>
+<p><strong>Check the battle log.</strong> Press L to see how much guard absorbed, who lost HP and how much the party healed on the last enemy turn. This also works with Reduce motion on.</p>
+<p><strong>Coordinate.</strong> Select a figure to see your ally’s hand and potions. A red exclamation point means incoming damage could defeat them. Ping a foe to focus fire, request guard, or signal that you’re ready. Hold End Turn for 1.5 seconds to finish. Release early or move away to cancel. With the button focused, hold Space or Enter.</p>
+<p><strong>Returning to a party.</strong> Use the same device. Choose Continue beside your hero. If you arrive first, you can inspect the table while waiting for the host. Find these options again under Party.</p>
+<p><strong>Slow connection.</strong> Look for Sending on your card and Casting above its target. If the reply stalls, Reconnect checks what happened without playing the card twice.</p>
+<p><strong>Play it again.</strong> From the main menu, open the Archive and select Runs. Pick a climb and choose Host this seed. Use the same climb length, heroes, starting decks, seats and decisions to reproduce the draws under the same rules. Select Compare to see how two climbs differed.</p>
+<p><strong>Beyond the throne.</strong> Break one ritual on each guardian floor (3, 6 and 9, or 5, 10 and 15 on a Long Ascent). Check your seals on the map. After victory, the party can agree to fight the Hollow Chime. Fully block a strike on any hero to give the bell 3 Mark. Silence it in three turns. The result never changes your victory.</p>
+<p><strong>Follow your own tale.</strong> In new climbs, two personal tales appear on floor 2. Pick one, or take an ordinary offer. Your choice on floor 4 changes the ending on floor 7. On a Long Ascent the three visits come on floors 4, 6 and 11. Read your story in Archive → Tales. Enlarge a scene and choose Hear tune to play its melody.</p>
+<p><strong>Plan together.</strong> Pin a route on the map for a future floor. Everyone can see your pin. At a fork, compare rewards and the next stop. Vote to put your hero beside a path. Open an ally’s hand to suggest a card. Your ally decides whether to play it.</p>
+<p><strong>Read the table.</strong> Watch your draw and discard piles beside the hand. The notches above the energy counter light up as you gain energy. Music starts at 10%. Use Settings to adjust the volume or reduce motion.</p>
+<p><strong>Face the guardians.</strong> On guardian floors the Elite route leads to the Elder Hart, Moon Warden or Sunken Sun in a new climb. Open the map to compare their rituals.</p>
+<p><strong>Time the eclipse.</strong> In new climbs, your third card and later plays count toward Total Eclipse if they hit the Sunken Sun. Attacks against all foes count. Check the ritual panel for the rules on an older climb.</p>
+<p><strong>Break rituals.</strong> Each guardian begins a ritual on odd turns. Play marked cards before the party ends the turn to weaken the attack. Open the ritual to see what the party needs.</p>
+<p><strong>Consider a pact.</strong> After the first two guardians, trade your reward for one of two pacts if you want. Each gives your hero a benefit and a drawback for the rest of the climb. Check the cost before you confirm.</p>
+<p><strong>Read the signs.</strong> In some stories you can spend 8 gold or give up 4 HP for an omen. Your omen works for the next battle and then fades. You can always take the free choice.</p>
+<p><strong>Aid an ally.</strong> Press A or choose Aid to give another hero 1 energy and 4 guard. Choose Request Aid to ask the party for help. One teammate can accept. You can help once each fight, even after ending or falling in battle. If you ended with zero energy and a teammate gives you Aid or Sunfire, your turn reopens and you must end manually.</p>
+<p><strong>Break a formation.</strong> In Twin Oaths aim single-target attacks in the order shown above the enemy pair. Press O or tap the seal to test a card without spending it. One hero can start a sequence and another can finish it.</p>
+<p><strong>Choose a trial.</strong> The host can add a twist in Customize. Check the rules in the lobby or open Party during the climb.</p>
+<p><strong>Compare your decks.</strong> Each hero has two starting decks. Compare them before the climb, then open Analyze to check energy costs and your odds of drawing specific cards.</p>
+<p><strong>Try a signature pair.</strong> Look for two new cards per hero on fresh climbs. Use Briar Hex to set up a three-hit Viper Dance, or turn your guard into damage with Gate Crash. Open the Archive and choose Signature pairs for all six combinations.</p>
+<p><strong>Share at the merchant.</strong> Before either player leaves the shop, send up to 25 gold, offer a potion, or propose a card swap. Gold transfers immediately. The other player must accept cards and potions.</p>
+<p><strong>Use potions.</strong> Open your two-slot belt with B or the vial icons. Potions cost no energy. After you end your turn, you can still use them until the last player ends. You can give potions to living allies who have ended. Save a slot for a new vial after floors 2, 3, 4, 6 and 8, or 4, 5, 6, 10 and 14 on a Long Ascent.</p>
+<p><strong>Scout ahead.</strong> The map previews each floor’s paths, enemies and rewards. Scouting won’t cast a vote.</p>
+<p><strong>Collect rewards.</strong> After a victory, recover 10 HP, revive fallen allies, then add a card, upgrade one you own, or rest for up to 14 more HP. Merchants sell charms that last the rest of the run. Trim your deck so your best cards come up more often.</p>
+<p><strong>Vote on a route.</strong> Standard paths offer healing. Take on an elite for a relic and a tougher fight. The most votes win. If routes tie, the host’s vote breaks the tie when possible. Otherwise the first tied route wins.</p>
+<p><strong>Take a hunt.</strong> On floors 2, 5 and 8 (Long Ascent 4, 9 and 14) you can hunt a marked foe. Defeat it by the end of turn two, then win the battle. Each hero earns 24 more gold, 3 HP and 3 max HP. Press H to inspect the hunt.</p>
+<p><strong>Return later.</strong> Save and exit from the run menu. Use Continue on the same device. If a player is missing, the host can release their seat in Party.</p>
+<p><strong>Keyboard.</strong> Use 1–9 to play cards, 0 for the tenth and minus for the eleventh. Use Q or E to aim, D for your deck, L for the battle log, M for the map and Enter for chat.</p>
+</dialog>
+<dialog id="deck"><div class="head"><h2>Your deck</h2><button onclick="this.closest('dialog').close()">Close</button></div><div class="hand" id="decklist"></div></dialog><script src="app.js?v=b238c9d3c08da7fe"></script></body></html>
