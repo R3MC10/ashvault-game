@@ -1,7 +1,7 @@
 <!doctype html><!-- Ashvault © 2026 R3MC10. All rights reserved. -->
-<html lang="en" data-channel="live" data-commit="1b4421b5cd100eccaaf2915036b794ffe4365722" data-stamp="1798090861"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; worker-src 'self'; manifest-src 'self'; connect-src 'self' https://r3mc10.github.io/ashvault-game/version.json https://r3mc10.github.io/ashvault-game/app/manifest.json wss://relay.primal.net wss://relay.nostr.net wss://relay.snort.social wss://nostr.data.haus wss://relay.ditto.pub wss://nostr-pub.wellorder.net wss://relay.angor.io wss://nostr.azzamo.net; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="referrer" content="no-referrer"><title>Ashvault • The Three Vaults · Sound effects by elevenlabs.io</title><script src="start.js?v=222968aeb7636f77"></script><link rel="icon" href="a/favicon.svg"><meta name="theme-color" content="#160e1b"><link rel="stylesheet" href="app.css?v=8da59ecb5bb97d96"></head><body><header>
+<html lang="en" data-channel="beta" data-commit="56d7020fe01d9c5195b08b6742c6047d767f1d05" data-stamp="1798098386"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; worker-src 'self'; manifest-src 'self'; connect-src 'self' https://r3mc10.github.io/ashvault-game/version.json https://r3mc10.github.io/ashvault-game/app/manifest.json wss://relay.primal.net wss://relay.nostr.net wss://relay.snort.social wss://nostr.data.haus wss://relay.ditto.pub wss://nostr-pub.wellorder.net wss://relay.angor.io wss://nostr.azzamo.net; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="referrer" content="no-referrer"><title>Ashvault Beta • The Three Vaults · Sound effects by elevenlabs.io</title><script src="start.js?v=222968aeb7636f77"></script><link rel="icon" href="a/favicon.svg"><meta name="theme-color" content="#160e1b"><link rel="stylesheet" href="beta-app.css?v=056d160b23ccf4a3"></head><body><header>
 <div id="logo"></div><div class="flex"><button id="signal" hidden onclick="toggleChat()" aria-live="polite"></button></div><span id="status"></span>
-<button hidden class="plain" id="switchRealm" style="border:1px solid #deb36a;color:#ffe4a3;background:#392338;white-space:nowrap" title="Beta is unfinished. Saves and lobbies are separate.">Play Beta</button>
+<button hidden class="plain" id="switchRealm" translate="no" style="border:1px solid #deb36a;color:#ffe4a3;background:#392338;white-space:nowrap" title="Beta is unfinished. Saves and lobbies are separate.">◀ LIVE</button>
 <a hidden class="plain" id="desktopGet"></a>
 <button class="plain share" onclick="shareLink(this)">Share</button>
 <button id="mapBtn" class="plain" hidden onclick="showMap()">Map</button>
@@ -50,7 +50,7 @@
 </dialog>
 <dialog id="chanceGuide" aria-labelledby="qTitle"></dialog>
 <dialog id="options">
-<div class="head"><h2>Settings</h2><button class="plain" onclick="this.closest('dialog').close()">Close</button></div>
+<div class="head"><h2>Settings</h2><label class="language-choice"><span>Language</span><select id="languageInput" aria-label="Language"><option value="auto" translate="no">Auto</option><option value="en" translate="no" lang="en">English</option><option value="pl" translate="no" lang="pl">Polski</option></select></label><button autofocus class="plain" onclick="this.closest('dialog').close()">Close</button></div>
 <label>Sound effects <input type="range" min="0" max="100" step="1" id="sfxInput" oninput="audioPreference()"><output id="sfxCount"></output></label>
 <label>Music <input type="range" min="0" max="100" step="1" id="musicInput" oninput="audioPreference()"><output id="musicCount"></output></label>
 <div id="musicNow" hidden><span id="currentSong"></span><button type="button" id="musicRoomBtn" class="ml-open" aria-haspopup="dialog" onclick="musicLibrary.open()">♫ Music room</button></div>
@@ -84,11 +84,11 @@
 <div class="actionList">
 <button onclick="document.getElementById('help').showModal()">How to play</button>
 <button onclick="showArchive()">Archive</button>
-<button onclick="shareLink(this)">Share</button>
+<button id="shareSetting" onclick="shareLink(this)">Share</button>
 </div>
 <button class="plain patchFromSettings" onclick="showNotes()">Patch notes</button>
 <button class="plain rmFromSettings" onclick="openRoadmap()">Early Access roadmap</button>
-<small id="sfxAttribution">Ashvault 7.833 &nbsp; · &nbsp; SFX by elevenlabs.io</small>
+<small id="sfxAttribution">Ashvault 7.9 &nbsp; · &nbsp; SFX by elevenlabs.io</small>
 </div>
 </dialog>
 <dialog id="help"><div class="head"><h2>How to play</h2><button onclick="this.closest('dialog').close()">Close</button></div>
@@ -96,7 +96,7 @@
 <p><strong>Choose the length.</strong> In Customize, the host can choose a 15-floor Long Ascent for Random or Custom. Each chapter adds two forks. Refuge heals before combat. The other path offers a potion or extra gold on victory. Supplies fights lead to camp. Treasury fights go straight to the next fork.</p>
 <p><strong>Weekly climb.</strong> Review The Nine Vigils before hosting, or choose Weekly in Customize. Check the party’s vow in battle with V. Open your score between fights to see how much each floor earned.</p>
 <p><strong>Table tips.</strong> Enable Table tips in Settings or after a practice hand. Use Tips or press T to see an example. A violet bookmark points to the card in your hand. Press Escape to close the notebook.</p>
-<p><strong>Read your opponent.</strong> In battle press G or open the Battle log and select a foe. The Field Guide shows its attack cycle and ways to counter it. Search all 28 foes under Archive → Bestiary.</p>
+<p><strong>Read your opponent.</strong> In battle press G or open the Battle log and select a foe. The Field Guide shows its attack cycle and ways to counter it. Search all 31 foes under Archive → Bestiary.</p>
 <p><strong>Try a turn.</strong> Open How to play and select Choose hero to try any of the nine heroes. Follow the highlighted cards, then try the free-play challenge. Your practice hand is private and leaves your saved runs alone.</p>
 <p><strong>Sparring Room.</strong> In How to play, pick a foe and build your own five-card hand. Undo (U) reverses one move. Reset (R) deals your opening again.</p>
 <p><strong>Send the falcon.</strong> Gain a Feather on odd turns and on the first nonattack each turn. Spend two with Fly or F to pierce guard for 5 and mark an unmarked survivor. Free once a turn, even at zero energy. Flight leaves your card combinations and rituals unchanged.</p>
@@ -104,7 +104,7 @@
 <p><strong>Write with Ink.</strong> When you play the Binder, a card that draws adds 1 Ink after it resolves. Keep up to 2 across turns. An attack spends all Ink for +2 damage per hit per Ink. A party guard card without an attack spends all Ink for +2 guard per ally per Ink, including you. Check the forecast before playing.</p>
 <p><strong>Fight together.</strong> Everyone plays during the same turn. Click a foe to select it, then click a card, or drag an attack to its target. The upper left shows the energy cost. Coordinate using Chat.</p>
 <p><strong>Card rewards.</strong> Look for Common, Uncommon, Rare and Epic cards. The first reward fits your hero. Forging adds a + and improves the card at its existing rarity. <button class="plain dropRates" type="button" onclick="openCardOdds()">Drop rates</button></p>
-<p><strong>Energy and draws.</strong> Cards can give you 1 extra energy per turn, either now or on your next turn. The gold diamond by Energy shows that the grant is available. Class traits, relics, pacts and potions work separately. When Draw empties, Discard shuffles back immediately. All copies of a free card get one free play each turn. Further plays cost 1 until next turn.</p>
+<p><strong>Energy and draws.</strong> Cards can give you 1 extra energy per turn, either now or on your next turn. The gold diamond by Energy shows that the grant is available. Relics of your own share it. Class traits, party relics, pacts and potions work separately. When Draw empties, Discard shuffles back immediately. All copies of a free card get one free play each turn. Further plays cost 1 until next turn.</p>
 <p><strong>End an empty turn.</strong> When you have no playable cards or free flight, a three-second countdown appears. Choose Wait or press Escape to keep this turn for a potion or an ally. Opening a panel or requesting Aid pauses the countdown. A reopened turn always waits for you. You can still send Aid after ending. Disable auto-end in Settings.</p>
 <p><strong>Set the camera.</strong> Watch signature casts, broken rituals and final blows up close. Play your next card whenever you like. For a steady view, turn off Cinematic camera in Settings. Reduce motion also keeps the camera still.</p>
 <p><strong>Watch their attacks.</strong> All surviving foes strike each living hero when everyone ends their turn. Guard absorbs hits. Mark increases the damage of subsequent hits for everyone. Burn and Poison ignore armor and deal damage before enemies act.</p>
@@ -136,4 +136,4 @@
 <p><strong>Return later.</strong> Save and exit from the run menu. Use Continue on the same device. If a player is missing, the host can release their seat in Party.</p>
 <p><strong>Keyboard.</strong> Use 1–9 to play cards, 0 for the tenth and minus for the eleventh. Use Q or E to aim, D for your deck, L for the battle log, M for the map and Enter for chat.</p>
 </dialog>
-<dialog id="deck"><div class="head"><h2>Your deck</h2><button onclick="this.closest('dialog').close()">Close</button></div><div class="hand" id="decklist"></div></dialog><script src="app.js?v=a3a6eb77589b3fa1"></script></body></html>
+<dialog id="deck"><div class="head"><h2>Your deck</h2><button onclick="this.closest('dialog').close()">Close</button></div><div class="hand" id="decklist"></div></dialog><script src="beta-app.js?v=6443faf4bd492ee0"></script></body></html>
